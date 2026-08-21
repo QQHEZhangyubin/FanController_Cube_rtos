@@ -1,0 +1,20 @@
+# STM32CubeIDE generated build directories
+/Debug/
+/Release/
+
+# Compiler and linker outputs
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+
+# IDE and operating-system transient files
+/.metadata/
+.DS_Store
+*~
+*.bak
