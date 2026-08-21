@@ -34,6 +34,16 @@ static volatile uint32_t s_dropped_log_count;
 static void AppTask(void *argument)
 {
   (void)argument;
+  if (!AppController_Init())
+  {
+    BSP_FanWrite(false);
+    (void)BSP_Log_Write("[APP] controller initialization failed");
+    for (;;)
+    {
+      vTaskSuspend(NULL);
+    }
+  }
+
   for (;;)
   {
     AppController_RunOnce();

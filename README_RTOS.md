@@ -11,7 +11,7 @@
 - `Core/Src/stm32f1xx_hal_timebase_tim.c` 的 TIM4 1 ms HAL tick；SysTick 仅供 FreeRTOS 使用。
 - `Core/Src/stm32f1xx_it.c` 中不定义 SVC/PendSV/SysTick，且 TIM4 IRQ 直接调用 `HAL_IncTick()`。
 - `.cproject` 中 FreeRTOS source entry、两个 vendor include path，以及 63 KB `STM32F103C8TX_FLASH_APP.ld`。
-- `main.c` 的静态对象创建和 `vTaskStartScheduler()`；TIM2 100 us PWM启动；TIM3不得恢复为DHT调度源。
+- `main.c` 只创建静态 RTOS 对象并启动调度器；`AppController_Init()` 必须在 `AppTask` 开始运行后执行，避免在创建任务后、启动调度器前调用依赖中断时基的 HAL 延时；TIM2 100 us PWM 启动；TIM3 不得恢复为 DHT 调度源。
 - `bsp_log.c`、`bsp_delay.c`、`app_timer.c` 的RTOS适配。
 
 若必须重新生成，先备份上述文件，生成后逐项审查和恢复，再执行 Debug/Release clean build。

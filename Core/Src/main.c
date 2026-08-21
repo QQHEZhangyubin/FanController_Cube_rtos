@@ -24,7 +24,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "app_controller.h"
 #include "bsp_delay.h"
 #include "bsp_log.h"
 #include "app_rtos.h"
@@ -101,10 +100,6 @@ int main(void)
   BSP_Delay_Init();
   BSP_DelayMs(500U);
   if (!AppRTOS_CreateObjects())
-  {
-    Error_Handler();
-  }
-  if (!AppController_Init())
   {
     Error_Handler();
   }
