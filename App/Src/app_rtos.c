@@ -11,6 +11,7 @@
 
 #define APP_TASK_STACK_WORDS 512U
 #define LOG_TASK_STACK_WORDS 256U
+#define LED_TASK_STACK_WORDS 128U
 #define IDLE_TASK_STACK_WORDS 128U
 #define LOG_QUEUE_LENGTH       8U
 
@@ -24,6 +25,8 @@ static StaticTask_t s_app_task_tcb;
 static StackType_t s_app_task_stack[APP_TASK_STACK_WORDS];
 static StaticTask_t s_log_task_tcb;
 static StackType_t s_log_task_stack[LOG_TASK_STACK_WORDS];
+static StaticTask_t s_led_task_tcb;
+static StackType_t s_led_task_stack[LED_TASK_STACK_WORDS];
 static StaticTask_t s_idle_task_tcb;
 static StackType_t s_idle_task_stack[IDLE_TASK_STACK_WORDS];
 static StaticQueue_t s_log_queue_control;
@@ -64,6 +67,18 @@ static void LogTask(void *argument)
   }
 }
 
+static void LedTask(void *argument)
+{
+  (void)argument;
+  BSP_LedWrite(false);
+
+  for (;;)
+  {
+    vTaskDelay(pdMS_TO_TICKS(500U));
+    BSP_LedToggle();
+  }
+}
+
 bool AppRTOS_CreateObjects(void)
 {
   s_dropped_log_count = 0U;
@@ -81,6 +96,11 @@ bool AppRTOS_CreateObjects(void)
   }
   if (xTaskCreateStatic(LogTask, "LogTask", LOG_TASK_STACK_WORDS, NULL, 1U,
                         s_log_task_stack, &s_log_task_tcb) == NULL)
+  {
+    return false;
+  }
+  if (xTaskCreateStatic(LedTask, "LedTask", LED_TASK_STACK_WORDS, NULL, 1U,
+                        s_led_task_stack, &s_led_task_tcb) == NULL)
   {
     return false;
   }
@@ -123,6 +143,7 @@ static void SafeHalt(void)
 {
   __disable_irq();
   BSP_FanWrite(false);
+  BSP_LedWrite(false);
   for (;;)
   {
     __NOP();

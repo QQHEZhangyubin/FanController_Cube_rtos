@@ -36,4 +36,15 @@ static inline void BSP_FanWrite(bool enabled)
                     enabled ? GPIO_PIN_SET : GPIO_PIN_RESET);
 }
 
+static inline void BSP_LedWrite(bool enabled)
+{
+  HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin,
+                    enabled ? GPIO_PIN_RESET : GPIO_PIN_SET);
+}
+
+static inline void BSP_LedToggle(void)
+{
+  HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+}
+
 #endif /* BSP_GPIO_H */
