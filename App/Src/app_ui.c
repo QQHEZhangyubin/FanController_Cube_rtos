@@ -17,9 +17,9 @@ static const uint8_t s_text_humidity[] = {0xCAU, 0xAAU, 0xB6U, 0xC8U, 0U};
 static const uint8_t s_text_fan_gear[] = {
     0xB7U, 0xE7U, 0xC9U, 0xC8U, 0xB5U, 0xB2U, 0xCEU, 0xBBU, 0U};
 static const uint8_t s_text_auto_mode[] = {
-    0xD7U, 0xD4U, 0xB6U, 0xAFU, 0xC4U, 0xA3U, 0xCAU, 0xBDU, 0U};
+    0xD7U, 0xD4U, 0xB6U, 0xAFU, 0xB5U, 0xB2U, 0U};
 static const uint8_t s_text_manual_mode[] = {
-    0xCAU, 0xD6U, 0xB6U, 0xAFU, 0xC4U, 0xA3U, 0xCAU, 0xBDU, 0U};
+    0xCAU, 0xD6U, 0xB6U, 0xAFU, 0xB5U, 0xB2U, 0U};
 static const uint8_t s_text_set_temperature[] = {
     0xC9U, 0xE8U, 0xD6U, 0xC3U, 0xCEU, 0xC2U, 0xB6U, 0xC8U, 0U};
 static const uint8_t s_text_celsius[] = {0xA1U, 0xE6U, 0U};
@@ -77,7 +77,7 @@ void AppUi_DrawMode(const AppUiState *state)
   mode_text = (state->mode == APP_UI_MODE_MANUAL)
                   ? s_text_manual_mode
                   : s_text_auto_mode;
-  BSP_LCD_DrawGbk16(48U, 109U, state->background_color, LCD_COLOR_WHITE,
+  BSP_LCD_DrawGbk16(56U, 109U, state->background_color, LCD_COLOR_WHITE,
                     mode_text);
 }
 
