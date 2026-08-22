@@ -2,6 +2,7 @@
 
 #include "app_config.h"
 #include "app_fan.h"
+#include "app_led.h"
 #include "app_settings.h"
 #include "app_timer.h"
 #include "app_ui.h"
@@ -136,6 +137,10 @@ static uint8_t AutomaticGear(void)
 
 static void ApplyGear(uint8_t gear)
 {
+  AppLed_SetBrightness((s_ui.mode == APP_UI_MODE_AUTOMATIC)
+                           ? APP_LED_MAX_BRIGHTNESS
+                           : gear);
+
   if (gear == s_ui.fan_gear)
   {
     return;
@@ -395,6 +400,7 @@ bool AppController_Init(void)
   s_temperature_c = 0U;
   s_humidity_percent = 0U;
   s_manual_gear = 0U;
+  AppLed_SetBrightness(APP_LED_MAX_BRIGHTNESS);
   s_sensor_data_valid = false;
   s_initial_dht_attempt_pending = true;
   s_handled_refresh_sequence = AppTimer_GetDhtRefreshSequence();

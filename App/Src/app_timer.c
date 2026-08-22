@@ -2,6 +2,7 @@
 
 #include "FreeRTOS.h"
 #include "app_fan.h"
+#include "app_led.h"
 #include "stm32f1xx_hal.h"
 #include "task.h"
 
@@ -20,5 +21,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   if (htim->Instance == TIM2)
   {
     AppFan_On100usTick();
+    AppLed_On100usTick();
   }
 }

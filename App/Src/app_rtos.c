@@ -2,6 +2,7 @@
 
 #include "FreeRTOS.h"
 #include "app_controller.h"
+#include "app_led.h"
 #include "bsp_gpio.h"
 #include "bsp_log.h"
 #include "queue.h"
@@ -37,6 +38,7 @@ static volatile uint32_t s_dropped_log_count;
 static void AppTask(void *argument)
 {
   (void)argument;
+  AppLed_Init();
   if (!AppController_Init())
   {
     BSP_FanWrite(false);
@@ -70,12 +72,11 @@ static void LogTask(void *argument)
 static void LedTask(void *argument)
 {
   (void)argument;
-  BSP_LedWrite(false);
 
   for (;;)
   {
     vTaskDelay(pdMS_TO_TICKS(500U));
-    BSP_LedToggle();
+    AppLed_ToggleBlinkPhase();
   }
 }
 
