@@ -19,6 +19,7 @@
 #define KEY_COUNT             5U
 #define KEY_DEBOUNCE_MS       20U
 #define KEY_REPEAT_PERIOD_MS  80U
+#define FAN_ANIMATION_PERIOD_MS 50U
 
 typedef bool (*KeyReadFunction)(void);
 
@@ -48,6 +49,8 @@ static uint32_t s_handled_refresh_sequence;
 static uint8_t s_temperature_c;
 static uint8_t s_humidity_percent;
 static uint8_t s_manual_gear;
+static uint8_t s_fan_animation_frame;
+static uint32_t s_next_fan_animation_at_ms;
 static bool s_sensor_data_valid;
 static bool s_initial_dht_attempt_pending;
 
@@ -179,8 +182,39 @@ static void DrawCurrentMeasurements(void)
 static void DrawCompleteMainScreen(void)
 {
   AppUi_DrawMain(&s_ui);
+  s_fan_animation_frame = 0U;
+  s_next_fan_animation_at_ms = HAL_GetTick() + FAN_ANIMATION_PERIOD_MS;
   DrawCurrentMeasurements();
   AppUi_DrawGear(&s_ui);
+}
+
+static void UpdateFanAnimation(uint32_t now_ms)
+{
+  if (s_screen != APP_SCREEN_MAIN)
+  {
+    return;
+  }
+
+  if (s_ui.fan_gear == 0U)
+  {
+    if (s_fan_animation_frame != 0U)
+    {
+      s_fan_animation_frame = 0U;
+      AppUi_DrawFanFrame(s_fan_animation_frame);
+    }
+    s_next_fan_animation_at_ms = now_ms + FAN_ANIMATION_PERIOD_MS;
+    return;
+  }
+
+  if (!TimeReached(now_ms, s_next_fan_animation_at_ms))
+  {
+    return;
+  }
+
+  s_fan_animation_frame =
+      (uint8_t)((s_fan_animation_frame + 1U) % APP_UI_FAN_FRAME_COUNT);
+  AppUi_DrawFanFrame(s_fan_animation_frame);
+  s_next_fan_animation_at_ms = now_ms + FAN_ANIMATION_PERIOD_MS;
 }
 
 static void ReadDhtIfDue(void)
@@ -420,6 +454,9 @@ bool AppController_Init(void)
 
 void AppController_RunOnce(void)
 {
-  HandleKey(Keys_GetEvent(HAL_GetTick()));
+  const uint32_t now_ms = HAL_GetTick();
+
+  HandleKey(Keys_GetEvent(now_ms));
   ReadDhtIfDue();
+  UpdateFanAnimation(now_ms);
 }

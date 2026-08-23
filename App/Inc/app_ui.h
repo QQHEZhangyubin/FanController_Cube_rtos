@@ -5,6 +5,8 @@
 
 #include <stdint.h>
 
+#define APP_UI_FAN_FRAME_COUNT 6U
+
 typedef enum
 {
   APP_UI_MODE_AUTOMATIC = 0,
@@ -23,6 +25,7 @@ typedef struct
 void AppUi_InitState(AppUiState *state, const AppSettings *settings);
 void AppUi_SetBackgroundFromIndex(AppUiState *state);
 void AppUi_DrawMain(const AppUiState *state);
+void AppUi_DrawFanFrame(uint8_t frame_index);
 void AppUi_DrawMode(const AppUiState *state);
 void AppUi_DrawGear(const AppUiState *state);
 void AppUi_DrawTemperature(uint8_t temperature_c, uint8_t over_limit);

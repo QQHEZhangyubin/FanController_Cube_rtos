@@ -1,5 +1,6 @@
 #include "app_ui.h"
 
+#include "FanFrames.h"
 #include "Picture.h"
 #include "app_config.h"
 #include "bsp_lcd.h"
@@ -10,6 +11,13 @@
 static const uint16_t s_background_colors[APP_COLOR_COUNT] = {
     0xC0B0U, 0xFA20U, 0xE000U, 0xA145U, 0xFDE0U, 0x0400U, 0xFB56U,
     0x8010U, 0x001FU, 0x4208U, 0x0000U, 0x49C0U, 0x050BU};
+
+static const uint8_t *const s_fan_frames[APP_UI_FAN_FRAME_COUNT] = {
+    gImage_fan,    gImage_fan_20, gImage_fan_40,
+    gImage_fan_60, gImage_fan_80, gImage_fan_100};
+
+_Static_assert(APP_UI_FAN_FRAME_COUNT == FAN_ANIMATION_FRAMES,
+               "Fan frame count mismatch");
 
 /* GBK bytes are explicit so the build is independent of host source encoding. */
 static const uint8_t s_text_temperature[] = {0xCEU, 0xC2U, 0xB6U, 0xC8U, 0U};
@@ -93,7 +101,7 @@ void AppUi_DrawMain(const AppUiState *state)
   BSP_LCD_Fill(100U, 9U, 156U, 100U, LCD_COLOR_WHITE);
   BSP_LCD_Fill(4U, 108U, 156U, 126U, LCD_COLOR_WHITE);
 
-  BSP_LCD_ShowPicture(106U, 9U, 42U, 42U, gImage_fan);
+  AppUi_DrawFanFrame(0U);
   BSP_LCD_ShowPicture(2U, 14U, 31U, 31U, gImage_temp);
   BSP_LCD_ShowPicture(2U, 64U, 31U, 31U, gImage_humi);
 
@@ -106,6 +114,17 @@ void AppUi_DrawMain(const AppUiState *state)
   BSP_LCD_DrawGbk12(84U, 72U, LCD_COLOR_GREEN2, LCD_COLOR_WHITE,
                     s_text_percent);
   AppUi_DrawMode(state);
+}
+
+void AppUi_DrawFanFrame(uint8_t frame_index)
+{
+  if (frame_index >= APP_UI_FAN_FRAME_COUNT)
+  {
+    frame_index = 0U;
+  }
+
+  BSP_LCD_ShowPicture(106U, 9U, FAN_FRAME_WIDTH, FAN_FRAME_HEIGHT,
+                      s_fan_frames[frame_index]);
 }
 
 void AppUi_DrawGear(const AppUiState *state)
